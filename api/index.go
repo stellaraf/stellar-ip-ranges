@@ -5,7 +5,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+	"go.stellar.af/stellar-ip-ranges/constants"
 	"go.stellar.af/stellar-ip-ranges/lib"
+	"go.stellar.af/stellar-ip-ranges/types"
 )
 
 func Handler(w http.ResponseWriter, r *http.Request) {
@@ -26,7 +28,19 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 	app.GET("/geofeed*", lib.GeofeedHandler)
 
+	app.GET("/ip/gotoassist", allowlistHandler(constants.GOTOASSIST_IP4))
+	app.GET("/url/gotoassist", allowlistHandler(constants.GOTOASSIST_DOMAINS))
+	app.GET("/ip/ninja", allowlistHandler(constants.NINJA_IP4))
+	app.GET("/url/ninja", allowlistHandler(constants.NINJA_DOMAINS))
+
 	app.GET("/*", lib.BaseHandler)
 
 	app.ServeHTTP(w, r)
+}
+
+func allowlistHandler(list types.List) echo.HandlerFunc {
+	return func(ctx echo.Context) error {
+		ctx.Response().Header().Set(echo.HeaderAccessControlAllowOrigin, "*")
+		return ctx.String(http.StatusOK, list.Text())
+	}
 }

@@ -1,6 +1,6 @@
 # API Sitemap — stellar-ip-ranges
 
-All routes are registered in [api/index.go](api/index.go) and dispatched through Echo. Path segments after the prefix act as **filter tokens** (any order, slash-separated) parsed by `FilterScopes` in [lib/match.go](lib/match.go).
+All routes are registered in [api/index.go](api/index.go) and dispatched through Echo. The Stellar/Orion, Crowdstrike, and Rapid7 routes accept slash-separated **filter tokens** in any order, parsed by `FilterScopes` in [lib/match.go](lib/match.go).
 
 The Vercel rewrite in [vercel.json](vercel.json) funnels every request to `/api/index.go`, so all prefix matching happens inside the Echo router.
 
@@ -13,6 +13,8 @@ The Vercel rewrite in [vercel.json](vercel.json) funnels every request to `/api/
 | `/rapid7*` | `Rapid7Handler` | [lib/handlers.go:80](lib/handlers.go#L80) |
 | `/crowdstrike*` | `CrowdstrikeHandler` | [lib/handlers.go:53](lib/handlers.go#L53) |
 | `/geofeed*` | `GeofeedHandler` | [lib/handlers.go:38](lib/handlers.go#L38) |
+| `/ip/gotoassist`, `/url/gotoassist` | `allowlistHandler` | [constants/gotoassist.go](constants/gotoassist.go) |
+| `/ip/ninja`, `/url/ninja` | `allowlistHandler` | [constants/ninja.go](constants/ninja.go) |
 | `/*` (everything else) | `BaseHandler` — Stellar/Orion data | [lib/handlers.go:11](lib/handlers.go#L11) |
 
 ---
@@ -79,6 +81,17 @@ Mirrors Crowdstrike.
 | `/rapid7/dual` | Both families |
 | `/rapid7/url` | R7 domains |
 | Append `/json` to any of the above | JSON variant |
+
+### GoToAssist and NinjaOne Remote allowlists
+
+These exact paths return plain text with one entry per line.
+
+| URL | Returns |
+|---|---|
+| `/ip/gotoassist` | GoToAssist IPv4 addresses and CIDR ranges |
+| `/url/gotoassist` | GoToAssist domain patterns and hostnames |
+| `/ip/ninja` | NinjaOne Remote IPv4 addresses for NC-1 through NC-8 in `us-west-2` |
+| `/url/ninja` | NinjaOne Remote hostnames for NC-1 through NC-8 in `us-west-2` |
 
 ### Geofeed (`/geofeed*`)
 
