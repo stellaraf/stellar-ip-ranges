@@ -47,4 +47,7 @@ var NINJA_DOMAINS = types.List{
 	"nc-6-us-west-2.ninjarmm.net",
 	"nc-7-us-west-2.ninjarmm.net",
 	"nc-8-us-west-2.ninjarmm.net",
+	"*.rmmservice.com",
+	"*.ninjarmm.com",
+	"*.ninjarmm.net",
 }

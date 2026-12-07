@@ -91,7 +91,7 @@ These exact paths return plain text with one entry per line.
 | `/ip/gotoassist` | GoToAssist IPv4 addresses and CIDR ranges |
 | `/url/gotoassist` | GoToAssist domain patterns and hostnames |
 | `/ip/ninja` | NinjaOne Remote IPv4 addresses for NC-1 through NC-8 in `us-west-2` |
-| `/url/ninja` | NinjaOne Remote hostnames for NC-1 through NC-8 in `us-west-2` |
+| `/url/ninja` | NinjaOne wildcard domains and Remote hostnames for NC-1 through NC-8 in `us-west-2` |
 
 ### Geofeed (`/geofeed*`)
 
