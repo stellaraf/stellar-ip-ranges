@@ -13,8 +13,9 @@ The Vercel rewrite in [vercel.json](vercel.json) funnels every request to `/api/
 | `/rapid7*` | `Rapid7Handler` | [lib/handlers.go:80](lib/handlers.go#L80) |
 | `/crowdstrike*` | `CrowdstrikeHandler` | [lib/handlers.go:53](lib/handlers.go#L53) |
 | `/geofeed*` | `GeofeedHandler` | [lib/handlers.go:38](lib/handlers.go#L38) |
-| `/ip/gotoassist`, `/url/gotoassist` | `allowlistHandler` | [constants/gotoassist.go](constants/gotoassist.go) |
-| `/ip/ninja`, `/url/ninja` | `allowlistHandler` | [constants/ninja.go](constants/ninja.go) |
+| `/ip/gotoassist`, `/url/gotoassist` | `textListHandler` | [constants/gotoassist.go](constants/gotoassist.go) |
+| `/ip/ninja`, `/url/ninja` | `textListHandler` | [constants/ninja.go](constants/ninja.go) |
+| `/badips` | `textListHandler` | [constants/badips.go](constants/badips.go) |
 | `/*` (everything else) | `BaseHandler` — Stellar/Orion data | [lib/handlers.go:11](lib/handlers.go#L11) |
 
 ---
@@ -82,7 +83,7 @@ Mirrors Crowdstrike.
 | `/rapid7/url` | R7 domains |
 | Append `/json` to any of the above | JSON variant |
 
-### GoToAssist and NinjaOne Remote allowlists
+### Plain-text lists
 
 These exact paths return plain text with one entry per line.
 
@@ -92,6 +93,7 @@ These exact paths return plain text with one entry per line.
 | `/url/gotoassist` | GoToAssist domain patterns and hostnames |
 | `/ip/ninja` | NinjaOne Remote IPv4 addresses for NC-1 through NC-8 in `us-west-2` |
 | `/url/ninja` | NinjaOne wildcard domains and Remote hostnames for NC-1 through NC-8 in `us-west-2` |
+| `/badips` | IPv4 blocklist |
 
 ### Geofeed (`/geofeed*`)
 

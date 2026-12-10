@@ -28,17 +28,18 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 	app.GET("/geofeed*", lib.GeofeedHandler)
 
-	app.GET("/ip/gotoassist", allowlistHandler(constants.GOTOASSIST_IP4))
-	app.GET("/url/gotoassist", allowlistHandler(constants.GOTOASSIST_DOMAINS))
-	app.GET("/ip/ninja", allowlistHandler(constants.NINJA_IP4))
-	app.GET("/url/ninja", allowlistHandler(constants.NINJA_DOMAINS))
+	app.GET("/ip/gotoassist", textListHandler(constants.GOTOASSIST_IP4))
+	app.GET("/url/gotoassist", textListHandler(constants.GOTOASSIST_DOMAINS))
+	app.GET("/ip/ninja", textListHandler(constants.NINJA_IP4))
+	app.GET("/url/ninja", textListHandler(constants.NINJA_DOMAINS))
+	app.GET("/badips", textListHandler(constants.BAD_IPS))
 
 	app.GET("/*", lib.BaseHandler)
 
 	app.ServeHTTP(w, r)
 }
 
-func allowlistHandler(list types.List) echo.HandlerFunc {
+func textListHandler(list types.List) echo.HandlerFunc {
 	return func(ctx echo.Context) error {
 		ctx.Response().Header().Set(echo.HeaderAccessControlAllowOrigin, "*")
 		return ctx.String(http.StatusOK, list.Text())

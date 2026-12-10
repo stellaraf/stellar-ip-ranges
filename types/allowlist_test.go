@@ -10,7 +10,7 @@ import (
 	"go.stellar.af/stellar-ip-ranges/types"
 )
 
-func TestAllowlistRoutes(t *testing.T) {
+func TestTextListRoutes(t *testing.T) {
 	tests := []struct {
 		path string
 		want types.List
@@ -19,6 +19,7 @@ func TestAllowlistRoutes(t *testing.T) {
 		{"/url/gotoassist", constants.GOTOASSIST_DOMAINS},
 		{"/ip/ninja", constants.NINJA_IP4},
 		{"/url/ninja", constants.NINJA_DOMAINS},
+		{"/badips", types.List{"68.168.29.23", "107.174.228.78", "38.107.226.234"}},
 		{"/", constants.IP_DUAL},
 		{"/url", constants.DOMAINS_ALL},
 	}
