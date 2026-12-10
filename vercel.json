@@ -1,3 +1,17 @@
 {
-    "rewrites": [{ "source": "(.*)", "destination": "/api/index.go" }]
+    "git": {
+        "deploymentEnabled": {
+            "raven/badips-cutover": false
+        }
+    },
+    "rewrites": [
+        { "source": "/badips", "destination": "https://feeds-origin.stellar.tech/badips" },
+        { "source": "(.*)", "destination": "/api/index.go" }
+    ],
+    "headers": [
+        {
+            "source": "/badips",
+            "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+        }
+    ]
 }
