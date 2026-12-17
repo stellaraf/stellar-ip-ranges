@@ -1,11 +1,17 @@
 {
     "rewrites": [
         { "source": "/badips", "destination": "https://feeds-origin.stellar.tech/badips" },
+        { "source": "/:kind(ip|url)/:filter(badips|ipv4|ipv6|dual|json|url|ip|stellar|orion|geofeed|crowdstrike|rapid7)", "destination": "/api/index.go" },
+        { "source": "/:kind(ip|url)/:slug([a-z0-9-]{1,64})", "destination": "https://feeds-origin.stellar.tech/:kind/:slug" },
         { "source": "(.*)", "destination": "/api/index.go" }
     ],
     "headers": [
         {
             "source": "/badips",
+            "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+        },
+        {
+            "source": "/:kind(ip|url)/:slug([a-z0-9-]{1,64})",
             "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
         }
     ]
