@@ -1,8 +1,8 @@
 # API Sitemap — stellar-ip-ranges
 
-All routes are registered in [api/index.go](api/index.go) and dispatched through Echo. The Stellar/Orion, Crowdstrike, and Rapid7 routes accept slash-separated **filter tokens** in any order, parsed by `FilterScopes` in [lib/match.go](lib/match.go).
+[Vercel routing](vercel.json) sends `/badips` and single-name IP and domain feeds to the read-only AWS origin at the same path. Only published snapshots are available. A missing or unpublished feed returns 404. Keep firewalls on `https://ip.stellar.tech`.
 
-The Vercel rewrite in [vercel.json](vercel.json) funnels every request to `/api/index.go`, so all prefix matching happens inside the Echo router.
+Reserved names remain on [the Go handler](api/index.go), including `/url/json`, `/ip/ipv4` and `/url/orion`. The Go handler also retains the bare prefixes and multi-segment filters. The Stellar/Orion, Crowdstrike, and Rapid7 routes accept slash-separated **filter tokens** parsed by `FilterScopes` in [lib/match.go](lib/match.go).
 
 ---
 
@@ -13,9 +13,9 @@ The Vercel rewrite in [vercel.json](vercel.json) funnels every request to `/api/
 | `/rapid7*` | `Rapid7Handler` | [lib/handlers.go:80](lib/handlers.go#L80) |
 | `/crowdstrike*` | `CrowdstrikeHandler` | [lib/handlers.go:53](lib/handlers.go#L53) |
 | `/geofeed*` | `GeofeedHandler` | [lib/handlers.go:38](lib/handlers.go#L38) |
-| `/ip/gotoassist`, `/url/gotoassist` | `textListHandler` | [constants/gotoassist.go](constants/gotoassist.go) |
-| `/ip/ninja`, `/url/ninja` | `textListHandler` | [constants/ninja.go](constants/ninja.go) |
-| `/badips` | `textListHandler` | [constants/badips.go](constants/badips.go) |
+| `/badips` | Published Bad IPs feed |
+| `/ip/<slug>` | Published IP feed, except reserved names |
+| `/url/<slug>` | Published domain feed, except reserved names |
 | `/*` (everything else) | `BaseHandler` — Stellar/Orion data | [lib/handlers.go:11](lib/handlers.go#L11) |
 
 ---
@@ -85,7 +85,9 @@ Mirrors Crowdstrike.
 
 ### Plain-text lists
 
-These exact paths return plain text with one entry per line.
+These five managed paths return plain text with one entry per line. Use the staff portal to save, review and publish edits. Publishing a new feed creates a live URL under `/ip/` or `/url/` without a code change. Valid names contain up to 64 lowercase letters and digits separated by optional single hyphens. Keep the reserved names in the rewrite aligned with the portal.
+
+The Go lists are retained as a pre-migration snapshot. Before reverting a rewrite, compare its Go list against the current publication to avoid reintroducing stale entries.
 
 | URL | Returns |
 |---|---|
@@ -111,5 +113,5 @@ See [lib/handlers.go:38](lib/handlers.go#L38). Does not accept filter tokens —
 
 - **Text** — newline-joined CIDRs/domains via `List.Text()`
 - **JSON** — `{ "ipv4": [...], "ipv6": [...], "url": [...] }`; only keys for requested types are included ([lib/match.go:146](lib/match.go#L146))
-- **No match** — `400` with `"no matching parameters"` (text) or `{"error": "no matching parameters"}` (JSON)
+- **No match in the Go handler** — `400` with `"no matching parameters"` (text) or `{"error": "no matching parameters"}` (JSON)
 - **CORS** — `*` for all origins, all standard methods ([api/index.go:17-21](api/index.go#L17-L21))
