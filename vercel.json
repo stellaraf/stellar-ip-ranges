@@ -1,9 +1,4 @@
 {
-    "git": {
-        "deploymentEnabled": {
-            "raven/badips-cutover": false
-        }
-    },
     "rewrites": [
         { "source": "/badips", "destination": "https://feeds-origin.stellar.tech/badips" },
         { "source": "(.*)", "destination": "/api/index.go" }
