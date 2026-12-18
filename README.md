@@ -7,7 +7,7 @@
 
 ## Go dependency reports
 
-Open **Actions → Go dependency audit** for the latest report. The workflow checks pull requests, pushes to `main`, and the default branch each Monday at 13:27 UTC. You can also run it manually. It has read-only access, makes no dependency changes, and does not block releases.
+Open **Actions → Go dependency audit** for the latest report. Stellar’s public ephemeral runner checks same-repository pull requests, pushes to `main`, and the default branch each Monday at 13:27 UTC. You can also run it manually. It has read-only access, makes no dependency changes, and does not block releases.
 
 The summary counts each advisory once and links to its Go vulnerability report. Review function matches first. The scan includes tests, and a call path alone cannot establish production exposure. An incomplete scan has a separate warning.
 
