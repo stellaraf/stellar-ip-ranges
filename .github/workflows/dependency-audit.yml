@@ -1,0 +1,67 @@
+name: Go dependency audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '27 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: govulncheck (report only)
+    # Never run fork code on a Stellar runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: codebuild-stellaraf-actions-public-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      CGO_ENABLED: '0'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+
+      - name: Install the scanner outside the project
+        working-directory: ${{ runner.temp }}
+        run: GOBIN="$RUNNER_TEMP" go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+      - name: Scan Go packages and tests
+        shell: bash
+        run: |
+          # JSON mode returns success for findings and fails on scanner errors.
+          GOFLAGS=-mod=readonly "$RUNNER_TEMP/govulncheck" -format json -test ./... > "$RUNNER_TEMP/scan.json"
+
+          # Each advisory is counted once at the strongest match level.
+          jq -ser '
+            if .[0].config.scan_level != "symbol" then error("Unexpected govulncheck output") end |
+            [.[] | .finding // empty | {
+              id: .osv,
+              level: (.trace[0] | if .function then 2 elif .package then 1 else 0 end)
+            }] | group_by(.id) | map(max_by(.level)) |
+            "## Go dependency audit",
+            "",
+            "**\(length) distinct advisories** across the application and tests.",
+            "",
+            (group_by(.level) | reverse[] |
+              "### \(["Module only", "Imported package", "Function in call graph"][.[0].level]) (\(length))",
+              "",
+              (.[] | "- [\(.id)](https://pkg.go.dev/vuln/\(.id))"),
+              "")
+          ' "$RUNNER_TEMP/scan.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Flag an incomplete audit
+        if: failure()
+        run: |
+          echo "::warning::Go dependency audit incomplete. Review the failed step and retry."
+          echo "## Go dependency audit incomplete" >> "$GITHUB_STEP_SUMMARY"
+          echo "The scan failed. Review the log and retry before drawing conclusions." >> "$GITHUB_STEP_SUMMARY"
