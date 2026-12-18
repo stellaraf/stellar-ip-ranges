@@ -1,4 +1,9 @@
 {
+    "git": {
+        "deploymentEnabled": {
+            "codex/go-dependency-reports": false
+        }
+    },
     "rewrites": [
         { "source": "/badips", "destination": "https://feeds-origin.stellar.tech/badips" },
         { "source": "/:kind(ip|url)/:filter(badips|ipv4|ipv6|dual|json|url|ip|stellar|orion|geofeed|crowdstrike|rapid7)", "destination": "/api/index.go" },
